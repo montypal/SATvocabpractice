@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Fill‑in‑the‑Blank Quiz</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f5f5f5;
+  }
+  h1 { text-align: center; }
+  .question {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .correct {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .incorrect {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+  input {
+    width: 60%;
+    padding: 8px;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  button {
+    padding: 8px 14px;
+    margin-left: 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background: #007bff;
+    color: white;
+  }
+  button:hover { background: #0069d9; }
+  .explanation {
+    margin-top: 6px;
+    font-size: 0.9em;
+    color: #555;
+  }
+  #score-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-top: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+</style>
+</head>
+<body>
+
+<h1>Vocabulary Fill‑in‑the‑Blank Quiz</h1>
+<p>Type the correct vocabulary word that matches each definition. Spelling counts, but capitalization does not.</p>
+
+<div id="quiz"></div>
+
+<div id="score-box">
+  <button onclick="showScore()">Show Score</button>
+  <div id="score-output"></div>
+</div>
+
+<script>
+// Full vocabulary list
+const vocab = [
+  ["Abstruse", "Difficult to understand; obscure."],
+  ["Acrimonious", "Bitter or angry in tone."],
+  ["Anathema", "Something intensely disliked."],
+  ["Anfractuous", "Winding, twisting, full of intricate turns."],
+  ["Apocryphal", "Of doubtful authenticity."],
+  ["Avarice", "Extreme greed."],
+  ["Avant-garde", "Innovative, experimental, ahead of its time."],
+  ["Axiomatic", "Self-evident; universally accepted."],
+  ["Bellicose", "Aggressive; inclined to fight."],
+  ["Cacophony", "Harsh, discordant mixture of sounds."],
+  ["Capricious", "Unpredictable; subject to sudden changes."],
+  ["Carpe diem", "Seize the day."],
+  ["Cassandra", "One whose valid warnings are ignored."],
+  ["Circumvent", "To avoid or bypass cleverly."],
+  ["Clandestine", "Secretive, often for illicit purposes."],
+  ["Conflagration", "A large destructive fire."],
+  ["Convivial", "Friendly, lively, enjoyable."],
+  ["Corpulent", "Excessively fat."],
+  ["Demagogue", "A leader who appeals to emotions."],
+  ["Despot", "A cruel or oppressive ruler."],
+  ["Discreet", "Careful and tactful."],
+  ["Discrepancy", "A difference or inconsistency."],
+  ["Dour", "Stern or gloomy."],
+  ["Ebullient", "Cheerful and full of energy."],
+  ["Ephemeral", "Lasting a short time."],
+  ["Equanimity", "Calmness under stress."],
+  ["Erstwhile", "Former."],
+  ["Esoteric", "Understood by only a small group."],
+  ["Fastidious", "Extremely attentive to detail."],
+  ["Fetid", "Foul-smelling."],
+  ["Fillip", "A boost or stimulus."],
+  ["Fractured", "Broken or fragmented."],
+  ["Funereal", "Gloomy or mournful."],
+  ["Furtive", "Secretive; avoiding notice."],
+  ["Garrulous", "Excessively talkative."],
+  ["Hyperbole", "Exaggeration for effect."],
+  ["Iconoclast", "One who challenges traditions."],
+  ["Ignominious", "Shameful or disgraceful."],
+  ["Impetuous", "Acting without thought."],
+  ["Incontrovertible", "Impossible to dispute."],
+  ["Inimitable", "Impossible to imitate."],
+  ["Infamous", "Famous for a bad reason."],
+  ["Intransigent", "Uncompromising; stubborn."],
+  ["Irreverent", "Lacking respect."],
+  ["Laconic", "Using few words."],
+  ["Largesse", "Generous giving."],
+  ["Lingua franca", "A common language."],
+  ["Lionize", "Treat as a celebrity."],
+  ["Lugubrious", "Excessively mournful."],
+  ["Macabre", "Gruesome; horrifying."],
+  ["Maelstrom", "A chaotic whirlpool or situation."],
+  ["Malfeasance", "Wrongdoing by an official."],
+  ["Mendacious", "Lying; untruthful."],
+  ["Munificent", "Extremely generous."],
+  ["Neophyte", "A beginner."],
+  ["Nihilism", "Belief that life is meaningless."],
+  ["Non sequitur", "A statement that doesn't follow logically."],
+  ["Obdurate", "Stubbornly refusing to change."],
+  ["Obfuscate", "To make unclear."],
+  ["Obsequious", "Overly submissive."],
+  ["Occam’s razor", "Simplest explanation is best."],
+  ["Ostracize", "To exclude or banish."],
+  ["Parsimonious", "Stingy."],
+  ["Perfunctory", "Done with minimal effort."],
+  ["Pernicious", "Harmful in a subtle way."],
+  ["Pollyannaish", "Excessively optimistic."],
+  ["Potentate", "A powerful ruler."],
+  ["Preternatural", "Beyond the normal."],
+  ["Prosaic", "Dull; unimaginative."],
+  ["Pyrrhic victory", "A win that feels like a loss."],
+  ["Quandary", "A state of uncertainty."],
+  ["Quixotic", "Idealistic but impractical."],
+  ["Rancor", "Deep resentment."],
+  ["Rebuke", "To sharply criticize."],
+  ["Recalcitrant", "Stubbornly resistant."],
+  ["Reprobate", "An unprincipled person."],
+  ["Reticent", "Reserved; quiet."],
+  ["Sagacious", "Wise; shrewd."],
+  ["Sacrosanct", "Too important to interfere with."],
+  ["Schadenfreude", "Pleasure in others' misfortune."],
+  ["Secular", "Non-religious."],
+  ["Soliloquy", "A speech to oneself."],
+  ["Supplicant", "One who begs humbly."],
+  ["Sycophant", "A flattering follower."],
+  ["Tragicomic", "Both tragic and comic."],
+  ["Trepidation", "Fear or anxiety."],
+  ["Truculent", "Aggressively defiant."],
+  ["Ubiquitous", "Found everywhere."],
+  ["Vernacular", "Everyday language."],
+  ["Votive", "Offered in fulfillment of a vow."],
+  ["Vox populi", "Voice of the people."],
+  ["Zeitgeist", "Spirit of the times."],
+  ["Zealot", "Fanatic."],
+  ["Zenith", "Highest point."],
+  ["Zany", "Whimsically eccentric."]
+];
+
+// Shuffle function
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Track scoring
+let score = 0;
+let attempts = 0;
+
+function buildQuiz() {
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+
+  const randomized = shuffle([...vocab]);
+
+  randomized.forEach(([word, definition], index) => {
+    const qDiv = document.createElement("div");
+    qDiv.className = "question";
+
+    qDiv.innerHTML = `
+      <p><strong>${index + 1}.</strong> ${definition}</p>
+      <input type="text" id="input-${index}" placeholder="Type the word...">
+      <button onclick="checkAnswer(${index}, '${word.replace(/'/g, "\\'")}')">Submit</button>
+      <div class="explanation" id="exp-${index}"></div>
+    `;
+
+    quizDiv.appendChild(qDiv);
+  });
+}
+
+function checkAnswer(index, correctWord) {
+  const input = document.getElementById(`input-${index}`);
+  const explanation = document.getElementById(`exp-${index}`);
+
+  const userAnswer = input.value.trim().toLowerCase();
+  const correct = correctWord.toLowerCase();
+
+  if (!input.dataset.answered) {
+    attempts++;
+    input.dataset.answered = "true";
+  }
+
+  if (userAnswer === correct) {
+    input.classList.add("correct");
+    input.classList.remove("incorrect");
+    explanation.textContent = `Correct! "${correctWord}" means: ${vocab.find(v => v[0] === correctWord)[1]}`;
+    score++;
+  } else {
+    input.classList.add("incorrect");
+    input.classList.remove("correct");
+    explanation.textContent = `"${input.value}" is not correct. Try again.`;
+  }
+}
+
+function showScore() {
+  const percent = ((score / vocab.length) * 100).toFixed(1);
+  document.getElementById("score-output").textContent =
+    `Score: ${score}/${vocab.length} (${percent}%)`;
+}
+
+buildQuiz();
+</script>
+
+</body>
+</html>
